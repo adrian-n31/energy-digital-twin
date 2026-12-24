@@ -1,0 +1,26 @@
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+}
+
+.controls select {
+    height: 30px;
+    padding: 3px 6px;
+    border: 1px solid #999;
+    font-size: 14px;
+}
+
+.controls button {
+    padding: 6px 14px;
+    border: 1px solid #999;
+    background-color: #e6e6e6;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.controls button:hover {
+    background-color: #d8d8d8;
+}

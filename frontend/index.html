@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ro">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Energy Digital Twin - Cladiri</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js" defer></script>
+    <script src="index.js" defer></script>
+</head>
+
+<body>
+    <header>
+        <h1>
+            Energy Digital Twin <em>- monitorizare consum electric</em>
+        </h1>
+
+        <nav>
+            <ul>
+                <li><a href="index.html"><span>Cladiri</span></a></li>
+                <li><a href="masuratori.html">Masuratori</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <p id="status"></p>
+
+    <section class="box">
+        <h2>Cladiri importate</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Building ID</th>
+                    <th>Tip</th>
+                    <th>Suprafata (mp)</th>
+                    <th>EUI</th>
+                </tr>
+            </thead>
+            <tbody id="buildingsBody"></tbody>
+        </table>
+    </section>
+
+    <section class="box">
+        <h2>Contoare active</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Meter ID</th>
+                    <th>Cladire</th>
+                    <th>Tip contor</th>
+                    <th>Activ</th>
+                </tr>
+            </thead>
+            <tbody id="metersBody"></tbody>
+        </table>
+    </section>
+
+    <footer>
+        <p>Proiect licenta - Energy Digital Twin (date BDG2)</p>
+    </footer>
+</body>
+
+</html>

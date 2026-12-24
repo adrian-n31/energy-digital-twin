@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ro">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Energy Digital Twin - Masuratori</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="masuratori.css">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js" defer></script>
+    <script src="masuratori.js" defer></script>
+</head>
+
+<body>
+    <header>
+        <h1>
+            Energy Digital Twin <em>- monitorizare consum electric</em>
+        </h1>
+
+        <nav>
+            <ul>
+                <li><a href="index.html">Cladiri</a></li>
+                <li><a href="masuratori.html"><span>Masuratori</span></a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <p id="status"></p>
+
+    <section class="box">
+        <h2>Masuratori recente</h2>
+
+        <div class="controls">
+            <label for="filterMeter">Filtreaza dupa contor:</label>
+            <select id="filterMeter">
+                <option value="">Toate contoarele</option>
+            </select>
+
+            <button type="button" id="reloadBtn">Reincarca</button>
+        </div>
+
+        <p class="note">Se afiseaza ultimele 50 de inregistrari.</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Meter ID</th>
+                    <th>Cladire</th>
+                    <th>Timestamp</th>
+                    <th>Consum (kWh)</th>
+                    <th>Primit la</th>
+                </tr>
+            </thead>
+            <tbody id="readingsBody"></tbody>
+        </table>
+    </section>
+
+    <footer>
+        <p>Proiect licenta - Energy Digital Twin (date BDG2)</p>
+    </footer>
+</body>
+
+</html>
