@@ -1,64 +1,155 @@
 <!DOCTYPE html>
 <html lang="ro">
-
 <head>
     <meta charset="UTF-8">
-    <title>Energy Digital Twin - Cladiri</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Energy Digital Twin - Analytics</title>
     <link rel="stylesheet" href="style.css">
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js" defer></script>
-    <script src="index.js" defer></script>
+    <link rel="stylesheet" href="analytics.css">
 </head>
-
 <body>
+    <!-- INLOCUIESTE ACEST BLOC CU <header>...</header> EXACT DIN index.html -->
+    <!-- si muta clasa "active" pe linkul catre analytics.html -->
     <header>
-        <h1>
-            Energy Digital Twin <em>- monitorizare consum electric</em>
-        </h1>
-
-        <nav>
-            <ul>
-                <li><a href="index.html"><span>Cladiri</span></a></li>
-                <li><a href="masuratori.html">Masuratori</a></li>
-            </ul>
-        </nav>
+        ...
     </header>
 
-    <p id="status"></p>
+    <main class="an-page">
+        <section class="an-panel">
+            <div class="an-panel-head">
+                <div>
+                    <h2>Analytics Consum Electric</h2>
+                    <span id="dataMeta" class="an-meta">Se incarca datele...</span>
+                </div>
+                <button id="refreshBtn" type="button" class="an-btn">Reincarca</button>
+            </div>
 
-    <section class="box">
-        <h2>Cladiri importate</h2>
-        <table>
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Building ID</th>
-                    <th>Tip</th>
-                    <th>Suprafata (mp)</th>
-                    <th>EUI</th>
-                </tr>
-            </thead>
-            <tbody id="buildingsBody"></tbody>
-        </table>
-    </section>
+            <div class="an-filters">
+                <div class="an-field">
+                    <label for="siteFilter">Site</label>
+                    <select id="siteFilter">
+                        <option value="">Toate</option>
+                        <option value="Bear">Bear</option>
+                        <option value="Hog">Hog</option>
+                        <option value="Robin">Robin</option>
+                    </select>
+                </div>
 
-    <section class="box">
-        <h2>Contoare active</h2>
-        <table>
-            <thead>
-                <tr>
-                    <th>Meter ID</th>
-                    <th>Cladire</th>
-                    <th>Tip contor</th>
-                    <th>Activ</th>
-                </tr>
-            </thead>
-            <tbody id="metersBody"></tbody>
-        </table>
-    </section>
+                <div class="an-field">
+                    <label for="typeFilter">Tip</label>
+                    <select id="typeFilter">
+                        <option value="">Toate tipurile</option>
+                    </select>
+                </div>
 
-    <footer>
-        <p>Proiect licenta - Energy Digital Twin (date BDG2)</p>
-    </footer>
+                <div class="an-field">
+                    <label for="sortSelect">Sortare</label>
+                    <select id="sortSelect">
+                        <option value="totalKwh:desc">Total kWh (desc)</option>
+                        <option value="intensityKwhM2:desc">kWh/mp (desc)</option>
+                        <option value="avgKwh:desc">Medie kWh/h (desc)</option>
+                        <option value="maxKwh:desc">Max kWh (desc)</option>
+                        <option value="floorArea:desc">Suprafata mp (desc)</option>
+                        <option value="readingsCount:asc">Citiri (cresc)</option>
+                        <option value="buildingId:asc">Building ID (A-Z)</option>
+                    </select>
+                </div>
+
+                <div class="an-field an-field-grow">
+                    <label for="searchInput">Cautare</label>
+                    <input id="searchInput" type="search" placeholder="ex. Hog_office_Nia">
+                </div>
+
+                <label class="an-check">
+                    <input id="incompleteOnly" type="checkbox">
+                    <span>Doar &lt; 8784 citiri</span>
+                </label>
+            </div>
+        </section>
+
+        <div id="statusBox" class="an-error" hidden></div>
+
+        <section class="an-kpi-strip" aria-label="Indicatori principali">
+            <div class="an-kpi-cell">
+                <span class="an-kpi-label">Cladiri</span>
+                <strong id="kpiCount" class="an-kpi-val">—</strong>
+                <span id="kpiCountSub" class="an-kpi-sub">—</span>
+            </div>
+            <div class="an-kpi-cell">
+                <span class="an-kpi-label">Consum total</span>
+                <strong id="kpiTotalKwh" class="an-kpi-val">—</strong>
+                <span id="kpiTotalSub" class="an-kpi-sub">—</span>
+            </div>
+            <div class="an-kpi-cell">
+                <span class="an-kpi-label">Intensitate medie (kWh/mp)</span>
+                <strong id="kpiAvgIntensity" class="an-kpi-val">—</strong>
+                <span id="kpiMedianIntensity" class="an-kpi-sub">Mediana: —</span>
+            </div>
+            <div class="an-kpi-cell">
+                <span class="an-kpi-label">Calitate date (2016: 8784 h)</span>
+                <strong id="kpiIncomplete" class="an-kpi-val">—</strong>
+                <span id="kpiAnomalies" class="an-kpi-sub">—</span>
+            </div>
+        </section>
+
+        <section class="an-charts-grid">
+            <div class="an-panel">
+                <div class="an-panel-head">
+                    <h2>Top 10 - Consum total (kWh)</h2>
+                    <span class="an-hint">Click pe bara pentru masuratori</span>
+                </div>
+                <div class="an-chart-wrap">
+                    <canvas id="topTotalChart"></canvas>
+                </div>
+            </div>
+
+            <div class="an-panel">
+                <div class="an-panel-head">
+                    <h2>Top 10 - Intensitate (kWh/mp)</h2>
+                    <label class="an-check an-check-inline">
+                        <input id="logScaleToggle" type="checkbox">
+                        <span>Scara log</span>
+                    </label>
+                </div>
+                <div class="an-chart-wrap">
+                    <canvas id="topIntensityChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section class="an-panel">
+            <div class="an-panel-head">
+                <h2>Cladiri Filtrate</h2>
+                <span id="tableCount" class="an-hint">0 inregistrari</span>
+            </div>
+
+            <div class="an-table-wrap">
+                <table class="an-table">
+                    <thead>
+                        <tr>
+                            <th data-sort="buildingId">Building ID</th>
+                            <th data-sort="siteId">Site</th>
+                            <th data-sort="buildingType">Tip</th>
+                            <th data-sort="floorArea" class="num">Suprafata (mp)</th>
+                            <th data-sort="totalKwh" class="num">Total (kWh)</th>
+                            <th data-sort="avgKwh" class="num">Medie</th>
+                            <th data-sort="maxKwh" class="num">Max (kWh)</th>
+                            <th data-sort="intensityKwhM2" class="num">kWh/mp</th>
+                            <th data-sort="eui" class="num" title="Campul EUI brut din BDG2">EUI</th>
+                            <th data-sort="readingsCount" class="num">Citiri</th>
+                        </tr>
+                    </thead>
+                    <tbody id="buildingsTableBody">
+                        <tr>
+                            <td colspan="10" class="an-empty">Se incarca...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="analytics.js"></script>
 </body>
-
 </html>

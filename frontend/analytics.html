@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ro">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Energy Digital Twin - Analytics</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="analytics.css">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+    <script src="analytics.js" defer></script>
+</head>
+
+<body>
+    <header>
+        <h1>
+            Energy Digital Twin <em>- monitorizare consum electric</em>
+        </h1>
+
+        <nav>
+            <ul>
+                <li><a href="index.html">Cladiri</a></li>
+                <li><a href="masuratori.html">Masuratori</a></li>
+                <li><a href="analytics.html"><span>Analytics</span></a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <p id="status"></p>
+
+    <section class="box">
+        <h2>Analiza consum energetic</h2>
+
+        <div class="controls">
+            <label for="siteFilter">Site:</label>
+            <select id="siteFilter">
+                <option value="">Toate site-urile</option>
+                <option value="Bear">Bear</option>
+                <option value="Hog">Hog</option>
+                <option value="Robin">Robin</option>
+            </select>
+
+            <label for="typeFilter">Tip:</label>
+            <select id="typeFilter">
+                <option value="">Toate tipurile</option>
+            </select>
+
+            <label for="sortSelect">Sortare:</label>
+            <select id="sortSelect">
+                <option value="totalKwh:desc">Total kWh (desc)</option>
+                <option value="intensityKwhM2:desc">kWh/mp (desc)</option>
+                <option value="avgKwh:desc">Medie kWh/h (desc)</option>
+                <option value="maxKwh:desc">Max kWh (desc)</option>
+                <option value="floorArea:desc">Suprafata mp (desc)</option>
+                <option value="readingsCount:asc">Citiri (cresc)</option>
+                <option value="buildingId:asc">Building ID (A-Z)</option>
+            </select>
+
+            <button type="button" id="reloadBtn">Reincarca</button>
+        </div>
+
+        <div class="controls">
+            <label for="searchInput">Cautare:</label>
+            <input type="search" id="searchInput" placeholder="ex. Hog_office_Nia">
+
+            <label class="checkbox-label">
+                <input type="checkbox" id="incompleteOnly">
+                Doar date incomplete (&lt; 8784)
+            </label>
+        </div>
+
+        <p id="dataMeta" class="note">Se incarca datele...</p>
+    </section>
+
+    <section class="box">
+        <h2>Indicatori principali</h2>
+
+        <div class="kpi-grid">
+            <div class="kpi-item">
+                <div class="kpi-head">Cladiri afisate</div>
+                <div class="kpi-body">
+                    <strong id="kpiCount">-</strong>
+                    <span id="kpiCountSub" class="note">-</span>
+                </div>
+            </div>
+
+            <div class="kpi-item">
+                <div class="kpi-head">Consum total</div>
+                <div class="kpi-body">
+                    <strong id="kpiTotalKwh">-</strong>
+                    <span id="kpiTotalSub" class="note">-</span>
+                </div>
+            </div>
+
+            <div class="kpi-item">
+                <div class="kpi-head">Intensitate medie (kWh/mp)</div>
+                <div class="kpi-body">
+                    <strong id="kpiAvgIntensity">-</strong>
+                    <span id="kpiMedianIntensity" class="note">Mediana: -</span>
+                </div>
+            </div>
+
+            <div class="kpi-item">
+                <div class="kpi-head">Calitate date (2016: 8784 h)</div>
+                <div class="kpi-body">
+                    <strong id="kpiIncomplete">-</strong>
+                    <span id="kpiAnomalies" class="note">-</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="box">
+        <h2>Top 10 cladiri</h2>
+
+        <div class="charts-grid">
+            <div class="chart-box">
+                <div class="chart-head">
+                    <strong>Top 10 - Consum total (kWh)</strong>
+                    <span class="note">Click pe bara pentru masuratori</span>
+                </div>
+                <div class="chart-wrap">
+                    <canvas id="topTotalChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-box">
+                <div class="chart-head">
+                    <strong>Top 10 - Intensitate (kWh/mp)</strong>
+                    <label class="checkbox-label note">
+                        <input type="checkbox" id="logScaleToggle">
+                        Scara log
+                    </label>
+                </div>
+                <div class="chart-wrap">
+                    <canvas id="topIntensityChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="box">
+        <h2>Cladiri filtrate</h2>
+        <p id="tableCount" class="note">0 inregistrari</p>
+
+        <div class="table-wrap">
+            <table class="analytics-table">
+                <thead>
+                    <tr>
+                        <th data-sort="buildingId">Building ID</th>
+                        <th data-sort="siteId">Site</th>
+                        <th data-sort="buildingType">Tip</th>
+                        <th data-sort="floorArea" class="num">Suprafata (mp)</th>
+                        <th data-sort="totalKwh" class="num">Total (kWh)</th>
+                        <th data-sort="avgKwh" class="num">Medie</th>
+                        <th data-sort="maxKwh" class="num">Max (kWh)</th>
+                        <th data-sort="intensityKwhM2" class="num">kWh/mp</th>
+                        <th data-sort="eui" class="num" title="Campul EUI brut din BDG2">EUI</th>
+                        <th data-sort="readingsCount" class="num">Citiri</th>
+                    </tr>
+                </thead>
+                <tbody id="buildingsTableBody">
+                    <tr>
+                        <td colspan="10" class="empty-cell">Se incarca...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <footer>
+        <p>Proiect licenta - Energy Digital Twin (date BDG2)</p>
+    </footer>
+</body>
+
+</html>
